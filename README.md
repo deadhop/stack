@@ -74,6 +74,7 @@ The first build takes several minutes; it builds each image from its repository'
 | Next | |
 | --- | --- |
 | [Run it with Docker Compose](https://deadhop.run/docs/deploy-compose.html) | Every step: start it, write down the recovery phrase, check the first address, reach the dashboard, sign in, update |
+| [Run it on Umbrel](https://deadhop.run/docs/deploy-umbrel.html) / [on StartOS](https://deadhop.run/docs/deploy-startos.html) | No Compose: deadhop as an app on your node, from [deadhop/umbrel](https://github.com/deadhop/umbrel) or [deadhop-payments-startos](https://github.com/deadhop/deadhop-payments-startos) |
 | [Your first real payment](https://deadhop.run/docs/first-payment.html) | A tutorial: from an empty server to an invoice paid and seen in Sparrow |
 | [Deployment setups](https://deadhop.run/docs/setups.html) | Ten setups, from one box next to your node to a hidden service |
 | [Sweep to your cold wallet](https://deadhop.run/docs/wallet/sweep.html) | Turn on the sweeper |
