@@ -10,7 +10,9 @@ if [ ! -s "$DEV_DIR/operator.nsec" ]; then
   (cd "$ROOT/js/dashboard" && node scripts/keygen.mjs "$DEV_DIR/operator")
 fi
 
-(cd "$ROOT/server" && cargo build --release)
+# DEADHOP_E2E_ANSWERS=1 builds the test-only feature that writes each puzzle's
+# answer to the data directory, for the browser end-to-end tests. Never for real use.
+(cd "$ROOT/server" && cargo build --release ${DEADHOP_E2E_ANSWERS:+--features e2e-answers})
 
 # The dashboard learns the server's key once the server has written it.
 (
