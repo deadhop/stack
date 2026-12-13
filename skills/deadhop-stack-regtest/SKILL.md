@@ -43,7 +43,7 @@ The scripts read `.env.local` in the stack directory (gitignored) on every run:
 
 ```sh
 DEADHOP_ADMINS=npub1…        # your own operator key(s), added to the dev key; hex, npub or nprofile
-DOCKER_CONTEXT=orbstack      # which Docker engine runs the stack, if not the default
+DOCKER_CONTEXT=my-context      # which Docker engine runs the stack, if not the default
 ```
 
 Never put secrets or real hosts in a file you commit.

@@ -3,7 +3,7 @@
 default:
     @just --list
 
-# Clone the components next to these files, to develop and test without the workspace
+# Clone the components next to these files, for a standalone development stack
 clone:
     for r in server js lnaddr wallet relay; do [ -d "$r" ] || git clone "https://github.com/deadhop/$r.git" "$r"; done
 
