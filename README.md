@@ -16,6 +16,11 @@ local regtest chain.
 
 </div>
 
+> [!WARNING]
+> **Beta.** deadhop is beta software, and there could be bugs. It has only been tested with
+> small amounts: start small, with sums you can afford to lose. The optional sweeper, [deadhop/wallet](https://github.com/deadhop/wallet), is alpha, an earlier stage still. Known problems are in the
+> [open issues](https://github.com/deadhop/stack/issues); please report anything else you find.
+
 This repository has no code of its own. It holds what runs the components together:
 
 | Path | What |
