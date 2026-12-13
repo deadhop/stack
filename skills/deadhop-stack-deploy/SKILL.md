@@ -20,39 +20,43 @@ deadhop/wallet), so this file is all a deployment needs.
 | `sweeper` | Optional (`sweep` profile): moves the balance to a cold wallet | outbound only |
 
 The full guide is [deploy-compose.md](https://deadhop.run/docs/deploy-compose.md). Every docs
-page has a Markdown twin at `https://deadhop.run/docs/<page>.md`; fetch it for details.
+page has a Markdown twin at `https://deadhop.run/docs/<page>.md`. Fetch it for details.
 
 ## Safety rules
 
-- **The recovery phrase belongs to the user, on paper.** Never run
-  `deadhop wallet export` yourself, never ask for the words, and never let them reach the
-  chat, a file, a log or an issue: whoever has them can spend the funds. Give the user the
-  command to run in their own terminal.
-- **Never `docker compose down -v`, and never rename the volume keys** in `compose.yaml`. The
-  volumes hold the wallet's phrase, the service's keys and the database. They keep the old
-  project name `cvmpay-…` on purpose: a renamed volume starts the service with an empty one, a
-  new service key and a new wallet.
-- **Never publish the dashboard port on all interfaces**: bind it to `127.0.0.1` and put a TLS
-  reverse proxy in front. Do not forward a port from a home router to it: that puts the home
-  address on every payment link.
-- **Public keys only in `.env`.** `DEADHOP_ADMINS` takes `npub1…` (or hex); the operator signs
-  in with a NIP-07 browser extension. Never ask for an `nsec`.
-- **Goods ship on `confirmed`, never `detected`.** A shop's backend checks each invoice with
-  `getInvoice(id)` itself ([integrate-backend.md](https://deadhop.run/docs/integrate-backend.md)).
+The recovery phrase belongs to the user, on paper. Never run
+`deadhop wallet export` yourself, never ask for the words, and never let them reach the
+chat, a file, a log or an issue. Whoever has them can spend the funds. Give the user the
+command to run in their own terminal.
+
+Never run `docker compose down -v`, and never rename the volume keys in `compose.yaml`. The
+volumes hold the wallet's phrase, the service's keys and the database. They keep the old
+project name `cvmpay-…` on purpose, because a renamed volume starts the service with an empty
+one, a new service key and a new wallet.
+
+Never publish the dashboard port on all interfaces. Bind it to `127.0.0.1` and put a TLS
+reverse proxy in front. Do not forward a port from a home router to it, since that puts the
+home address on every payment link.
+
+Put only public keys in `.env`. `DEADHOP_ADMINS` takes `npub1…` (or hex), and the operator
+signs in with a NIP-07 browser extension. Never ask for an `nsec`.
+
+Goods ship on `confirmed`, never on `detected`. A shop's backend checks each invoice with
+`getInvoice(id)` itself ([integrate-backend.md](https://deadhop.run/docs/integrate-backend.md)).
 
 ## Decide with the user first
 
-1. **Their Electrum server** (Fulcrum or electrs on their node): its LAN address and whether it
+1. Their Electrum server (Fulcrum or electrs on their node), its LAN address and whether it
    has a TLS port. See [electrum.md](https://deadhop.run/docs/electrum.md).
-2. **Wallet:** their own wallet's BIP-84 account key (`zpub6…`, [xpub/index.md](https://deadhop.run/docs/xpub/index.md)),
+2. The wallet. It is either their own wallet's BIP-84 account key (`zpub6…`, [xpub/index.md](https://deadhop.run/docs/xpub/index.md))
    or a generated one (small balances; optionally swept). This cannot change once addresses
    have been handed out.
-3. **Hidden or not:** if relays must not learn the server's IP address, set up Tor
+3. Whether to hide the server. If relays must not learn its IP address, set up Tor
    ([hide.md](https://deadhop.run/docs/hide.md), a Tor container in `compose.override.yaml`)
    **before the first start**.
-4. Other combinations: [setups.md](https://deadhop.run/docs/setups.md).
+4. Other combinations are in [setups.md](https://deadhop.run/docs/setups.md).
 
-Requirements: Docker with Compose v2, and an Electrum server the host can reach.
+The host needs Docker with Compose v2, and an Electrum server it can reach.
 
 ## 1. Get the file and write `.env`
 
@@ -60,7 +64,7 @@ Requirements: Docker with Compose v2, and an Electrum server the host can reach.
 git clone https://github.com/deadhop/stack && cd stack
 ```
 
-`.env` next to `compose.yaml` (gitignored):
+Write `.env` next to `compose.yaml` (it is gitignored).
 
 ```sh
 DEADHOP_ELECTRUM=tls://node.lan:50002          # or host:port plain TCP on a trusted network (warns)
@@ -73,7 +77,7 @@ DEADHOP_ADMINS=npub1…                          # the operator's sign-in key
 
 Read the fingerprint with `docker compose run --rm --no-deps deadhop fingerprint node.lan:50002`
 and have the user compare it on the node
-(`openssl x509 -in <fulcrum cert.pem> -noout -fingerprint -sha256`): the command trusts
+(`openssl x509 -in <fulcrum cert.pem> -noout -fingerprint -sha256`), because the command trusts
 whatever answered. Inside a container `127.0.0.1` is the container; use the host's LAN address.
 Any setting in [configuration.md](https://deadhop.run/docs/configuration.md) can go here.
 
@@ -86,7 +90,7 @@ docker compose logs deadhop | grep -E "serving|first receive address"
 ```
 
 The first build takes several minutes. `wallet`, `deadhop` and `dashboard` should report
-`healthy` (the service becomes healthy once it has connected to its relays). Expect:
+`healthy` (the service becomes healthy once it has connected to its relays). The log should show these lines.
 
 ```text
 INFO deadhop::app: deadhop is serving pubkey=… network=bitcoin relays=3 via_proxy=false paused=false
@@ -95,27 +99,27 @@ INFO deadhop::app: first receive address (index 0): check that your wallet lists
 
 ## 3. Recovery phrase (generated wallet only)
 
-Tell the user to run this themselves, in their own terminal, and write the 24 words on paper:
+Tell the user to run this themselves, in their own terminal, and write the 24 words on paper.
 
 ```sh
 docker compose exec wallet deadhop wallet export
 ```
 
 Do not run it for them. The dashboard warns until the words have been exported. With their own
-`DEADHOP_XPUB` the command is refused: the phrase is in their wallet.
+`DEADHOP_XPUB` the command is refused, since the phrase is in their wallet.
 
 ## 4. Check the first address
 
 The user watches the account key (the export prints it; with their own wallet, their wallet
 itself), for example in Sparrow as an xPub / Watch Only wallet. Its first receive address must
-equal the logged one. If it does not, stop before any payment: the money would go where their
+equal the logged one. If it does not, stop before any payment, because the money would go where their
 wallet cannot see it. Then raise the wallet's gap limit to the dashboard's **addresses
 created** plus 20.
 
 ## 5. Dashboard behind a reverse proxy
 
 A proxy on the same Docker network points at `dashboard:8080`. Otherwise publish on loopback
-with `compose.override.yaml` (Compose reads it on its own), then `docker compose up -d`:
+with `compose.override.yaml` (Compose reads it on its own), then run `docker compose up -d`.
 
 ```yaml
 services:
@@ -124,15 +128,15 @@ services:
       - "127.0.0.1:8080:8080"
 ```
 
-Put TLS in front with these headers (Caddy example in [dashboard.md](https://deadhop.run/docs/dashboard.md)):
-`Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`,
-`Referrer-Policy: no-referrer`. The user signs in with **Use browser extension**; a key in
+Put TLS in front, sending `Content-Security-Policy: frame-ancestors 'none'`,
+`X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer` (a Caddy example is in
+[dashboard.md](https://deadhop.run/docs/dashboard.md)). The user signs in with **Use browser extension**; a key in
 `DEADHOP_ADMINS` gets the operator view. `DEADHOP_DASHBOARD_RELAYS` and
 `DEADHOP_DASHBOARD_ADMIN_RELAYS` override the relays the page uses.
 
 ## 6. Sweeper (optional, generated wallet)
 
-Add to `.env`, leaving `DEADHOP_XPUB` unset:
+Add these to `.env`, leaving `DEADHOP_XPUB` unset.
 
 ```sh
 DEADHOP_WALLET_DESTINATION=zpub6…        # a different, cold wallet's account key
@@ -146,8 +150,8 @@ docker compose --profile sweep logs sweeper
 docker compose --profile sweep exec sweeper deadhop-wallet status
 ```
 
-Have the user check the destination key's first address in their cold wallet first. Modes
-(send, PayJoin, CoinJoin): [wallet/sweep.md](https://deadhop.run/docs/wallet/sweep.md),
+Have the user check the destination key's first address in their cold wallet first. The modes
+(send, PayJoin, CoinJoin) are in [wallet/sweep.md](https://deadhop.run/docs/wallet/sweep.md) and
 [wallet/configuration.md](https://deadhop.run/docs/wallet/configuration.md).
 
 ## Updating
@@ -159,8 +163,8 @@ docker compose up -d --build              # add --profile sweep if the sweeper r
 
 State lives in the named volumes and survives rebuilds. Back up the service's data volume
 (`cvmpay-data`, mounted at `/data`) with its permissions intact, and copy its `backups/` off
-the host regularly. The generated wallet's backup is the words on paper: do not copy the
-`cvmpay-wallet` volume anywhere, it holds the phrase.
+the host regularly. The generated wallet's backup is the words on paper. Do not copy the
+`cvmpay-wallet` volume anywhere, because it holds the phrase.
 
 ## Before real payments
 
