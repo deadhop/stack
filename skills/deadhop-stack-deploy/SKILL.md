@@ -127,9 +127,8 @@ services:
 Put TLS in front with these headers (Caddy example in [dashboard.md](https://deadhop.run/docs/dashboard.md)):
 `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: no-referrer`. The user signs in with **Use browser extension**; a key in
-`DEADHOP_ADMINS` gets the operator view. The `DEADHOP_DASHBOARD_RELAYS` list
-is visible to everyone who can reach the page. It does not follow server changes.
-Use a separate access-controlled instance for private administration relays.
+`DEADHOP_ADMINS` gets the operator view. `DEADHOP_DASHBOARD_RELAYS` and
+`DEADHOP_DASHBOARD_ADMIN_RELAYS` override the relays the page uses.
 
 ## 6. Sweeper (optional, generated wallet)
 

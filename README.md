@@ -54,15 +54,6 @@ the service can reach (Fulcrum or electrs on your node).
 git clone https://github.com/deadhop/stack && cd stack
 ```
 
-Configure your proxy to route only the dashboard. Disable automatic publication of
-containers or apply your proxy's opt-out labels in a local override. A proxy on the same
-network can use `dashboard:8080`. A host proxy can use a loopback port mapping.
-
-`DEADHOP_RELAYS` controls the service. `DEADHOP_DASHBOARD_RELAYS` independently
-controls the list visible to every browser. Both default to the same public relays.
-If you change either, check that they still overlap on a customer relay. Keep operator
-addresses on a separate, access-controlled instance. See [Host the dashboard](https://deadhop.run/docs/dashboard.html).
-
 Write `.env` next to `compose.yaml` (it is gitignored):
 
 ```sh
@@ -118,7 +109,7 @@ flowchart LR
     J["just dashboard / just e2e<br/>js/"] --> N
 ```
 
-The scripts read `.env.local` from the directory selected by `DEADHOP_WORKSPACE` (this checkout by default) on every run (gitignored), for example `DEADHOP_ADMINS=npub1…`
+The scripts read `.env.local` here on every run (gitignored), for example `DEADHOP_ADMINS=npub1…`
 or `DOCKER_CONTEXT=my-context`. The service's database and keys go to `data/dev/`. The
 step-by-step tutorial: [Try it on regtest](https://deadhop.run/docs/quickstart.html).
 
