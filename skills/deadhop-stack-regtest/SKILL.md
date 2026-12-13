@@ -8,14 +8,14 @@ metadata:
 
 # The regtest development stack
 
-A throwaway regtest chain on loopback: bitcoind, Fulcrum (Electrum) and a private Nostr
-relay in Docker (`dev/docker-compose.yml`), the payment service built from source by
-`just server`, and the dashboard served locally. Nothing touches real bitcoin. The tutorial
+This is a throwaway regtest chain on loopback. bitcoind, Fulcrum (Electrum) and a private Nostr
+relay run in Docker (`dev/docker-compose.yml`), `just server` builds the payment service from
+source, and the dashboard is served locally. Nothing touches real bitcoin. The tutorial
 version is [quickstart.md](https://deadhop.run/docs/quickstart.md).
 
 ## Development only
 
-Never adapt `dev/docker-compose.yml` or these scripts for production: the bitcoind RPC
+Never adapt `dev/docker-compose.yml` or these scripts for production. The bitcoind RPC
 password is fixed (`deadhop-dev-only`), the wallets are hot, the relay has no
 authentication, the Fulcrum and relay images are unpinned, and the service runs with public
 invoicing on and weak proof of work. For real payments, use `compose.yaml` (the
@@ -23,8 +23,9 @@ deadhop-stack-deploy skill). Everything binds to `127.0.0.1` only; keep it that 
 
 ## Requirements
 
-Docker with Compose v2, [`just`](https://github.com/casey/just), Rust, Node, and `nc` (the
-scripts wait on the Electrum port with it). Versions: see the README of each component.
+You need Docker with Compose v2, [`just`](https://github.com/casey/just), Rust and Node. The
+scripts also use `nc` to wait on the Electrum port. The README of each component gives the
+versions.
 
 ## Get the components
 
@@ -39,7 +40,7 @@ component. To test local changes, edit inside `server/` or `js/` and rerun the s
 
 ## Local settings: `.env.local`
 
-The scripts read `.env.local` in the stack directory (gitignored) on every run:
+The scripts read `.env.local` in the stack directory (gitignored) on every run.
 
 ```sh
 DEADHOP_ADMINS=npub1…        # your own operator key(s), added to the dev key; hex, npub or nprofile
@@ -50,7 +51,7 @@ Never put secrets or real hosts in a file you commit.
 
 ## Run it
 
-Three terminals, in the stack checkout:
+Open three terminals in the stack checkout.
 
 ```sh
 just up          # starts bitcoind, Fulcrum, the relay; a funded "miner" and a "merchant" wallet
@@ -68,34 +69,34 @@ The first build takes a few minutes.
 just dashboard   # builds the dashboard and serves it at http://127.0.0.1:4173
 ```
 
-What `just server` sets: regtest network, the merchant wallet's BIP-84 account key as
+`just server` sets the regtest network, the merchant wallet's BIP-84 account key as
 `DEADHOP_XPUB`, Electrum `127.0.0.1:50001`, the relay, public invoicing on, `DEADHOP_POW_BITS`
-16 and `DEADHOP_POLL_SECS` 2 (both overridable from the environment), and operators = the dev
+16 and `DEADHOP_POLL_SECS` 2 (both overridable from the environment), and makes the operators the dev
 key plus `DEADHOP_ADMINS`. Its data goes to `data/dev/server/`.
 
 ## Pay an invoice
 
 1. Open http://127.0.0.1:4173, **Continue as guest**, enter an amount, **Create invoice**.
-2. Pay it from the miner wallet; this mines one block by default:
+2. Pay it from the miner wallet. This mines one block by default.
 
    ```sh
    just pay <address> <sats>          # or: just pay <address> <sats> 0   (no block: stays detected)
    ```
 
 3. The page moves to *Payment seen*, then *Paid*.
-4. Operator view: the user adds their npub to `.env.local` and restarts `just server`, or
+4. For the operator view, the user adds their npub to `.env.local` and restarts `just server`, or
    signs in with the dev key in `data/dev/operator.nsec` (created on first `just server`).
-   That file is a dev secret: let the user open it; do not print it into chat.
+   That file is a dev secret. Let the user open it, and do not print it into chat.
 
 ## End-to-end tests
 
-With `just up` and `just server` running:
+Run these with `just up` and `just server` running.
 
 ```sh
 just e2e         # in js/: the console, the dashboard, the built client and every framework's components, in Chrome
 ```
 
-Server tests that need no stack run in the component: `cd server && just check`.
+Server tests that need no stack run in the component, with `cd server && just check`.
 
 ## Stop and reset
 
@@ -128,7 +129,7 @@ just check       # both compose files validate, the scripts pass shellcheck (CI 
 | Paid with `0` blocks, invoice stays at *Payment seen* | Mine a block (below); do not pay again |
 
 Mine a block by hand (the same RPC call the scripts make; export `DOCKER_CONTEXT` first if
-you set it in `.env.local`):
+you set it in `.env.local`).
 
 ```sh
 bcli() { docker compose -f dev/docker-compose.yml exec -T bitcoind \
@@ -136,5 +137,5 @@ bcli() { docker compose -f dev/docker-compose.yml exec -T bitcoind \
 bcli generatetoaddress 1 "$(bcli -rpcwallet=miner getnewaddress)"
 ```
 
-To build an app against this stack: [integrate.md](https://deadhop.run/docs/integrate.md)
+To build an app against this stack, see [integrate.md](https://deadhop.run/docs/integrate.md)
 (section "Develop against a local service").
