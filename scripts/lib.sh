@@ -5,7 +5,7 @@
 umask 077
 STACK="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # ROOT is the folder that holds the components (server/, js/), data/dev and
-# .env.local: the stack checkout when this stack is its stack/ submodule,
+# .env.local: the parent checkout when this stack is a stack/ submodule there,
 # otherwise this folder (where `just clone` puts them). DEADHOP_WORKSPACE wins.
 if [ -n "${DEADHOP_WORKSPACE:-}" ]; then
   ROOT="$(cd "$DEADHOP_WORKSPACE" && pwd)"
