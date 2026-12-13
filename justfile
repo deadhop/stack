@@ -40,3 +40,7 @@ check:
     docker compose -f compose.yaml config -q
     docker compose -f dev/docker-compose.yml config -q
     shellcheck -x scripts/*.sh
+
+# The prose gate CI runs (needs qc: cargo install --locked --git https://github.com/deadhop/qc --tag v0.1.0)
+prose:
+    qc prose
